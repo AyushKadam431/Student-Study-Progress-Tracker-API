@@ -60,8 +60,41 @@ app/
    ```
 
 5. **Set up PostgreSQL database**
-   - Create a PostgreSQL database matching the name in your `DATABASE_URL`.
-   - Ensure the tables (`students`, `subjects`, `topics`, `subtopics`) are created with `ON DELETE CASCADE` foreign key constraints.
+   - Create a PostgreSQL database matching the name in your `DATABASE_URL` (e.g., `study_tracker_db`).
+   - Open the **Query Tool** in pgAdmin (or `psql`) and run the following SQL script to create all required tables with `ON DELETE CASCADE` constraints:
+
+   ```sql
+   CREATE TABLE students (
+       student_id SERIAL PRIMARY KEY,
+       student_name VARCHAR(30) NOT NULL,
+       username VARCHAR(30) UNIQUE NOT NULL,
+       password VARCHAR(255) NOT NULL
+   );
+
+   CREATE TABLE subjects (
+       subject_id SERIAL PRIMARY KEY,
+       subject_name VARCHAR(30) NOT NULL,
+       deadline VARCHAR(10) NOT NULL,
+       status VARCHAR(10),
+       student_id INTEGER NOT NULL REFERENCES students(student_id) ON DELETE CASCADE
+   );
+
+   CREATE TABLE topics (
+       topic_id SERIAL PRIMARY KEY,
+       topic_name VARCHAR(30) NOT NULL,
+       deadline VARCHAR(10) NOT NULL,
+       status VARCHAR(10),
+       subject_id INTEGER NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE
+   );
+
+   CREATE TABLE subtopics (
+       subtopic_id SERIAL PRIMARY KEY,
+       subtopic_name VARCHAR(30) NOT NULL,
+       deadline VARCHAR(10) NOT NULL,
+       status VARCHAR(10),
+       topic_id INTEGER NOT NULL REFERENCES topics(topic_id) ON DELETE CASCADE
+   );
+   ```
 
 6. **Run the development server**
    ```bash
